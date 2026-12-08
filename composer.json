@@ -1,0 +1,11 @@
+{
+	"name": "onthegosystems/edd-multilingual",
+	"description": "WPML Multilingual for Easy Digital Downloads",
+	"license": "GPL-2.0-or-later",
+	"require-dev": {
+		"phpunit/phpunit": "^9.6"
+	},
+	"scripts": {
+		"test": "phpunit"
+	}
+}

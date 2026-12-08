@@ -100,6 +100,11 @@ class EDD_Multilingual {
 
 		// Adds support for REST requests.
 		add_filter( 'edd_api_v2_products_query_args', array( $this, 'rest_returns_current_language' ) );
+
+		if ( function_exists( 'edd_get_email' ) && method_exists( '\EDD\Emails\Base', 'get_email_object' ) ) {
+			require_once EDD_MULTILINGUAL_PATH . '/class-edd-multilingual-emails.php';
+			( new EDD_Multilingual_Emails() )->add_hooks();
+		}
 	}
 
 	/**
@@ -108,7 +113,13 @@ class EDD_Multilingual {
 	 * @param $payment
 	 */
 	public function save_payment_language( $payment ) {
-		update_post_meta( $payment, 'wpml_language', apply_filters( 'wpml_current_language', null ) );
+		$language = apply_filters( 'wpml_current_language', null );
+
+		if ( function_exists( 'edd_update_order_meta' ) ) {
+			edd_update_order_meta( $payment, 'wpml_language', $language );
+		} else {
+			update_post_meta( $payment, 'wpml_language', $language );
+		}
 	}
 
 	/**
@@ -214,7 +225,9 @@ class EDD_Multilingual {
 	 * @return String
 	 */
 	public static function get_payment_language( $payment_id ) {
-		return get_post_meta( intval( $payment_id ), 'wpml_language', true );
+		$language = function_exists( 'edd_get_order_meta' ) ? edd_get_order_meta( intval( $payment_id ), 'wpml_language', true ) : '';
+
+		return $language ? $language : get_post_meta( intval( $payment_id ), 'wpml_language', true );
 	}
 
 	/**
